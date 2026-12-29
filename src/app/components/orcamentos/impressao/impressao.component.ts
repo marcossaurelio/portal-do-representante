@@ -240,9 +240,9 @@ export class ImpressaoComponent {
 
   private get totalProductsWeight(): number {
     return this.budgetData.rows.reduce((sum: number, row: any) => {
-      const grossWeight = row.productGrossWeight ?? 0;
+      const netWeight = row.productNetWeight ?? 0;
       const amount = row.amount ?? 0;
-      const weight = grossWeight * amount;
+      const weight = netWeight * amount;
       return sum + (weight ?? 0);
     }, 0);
   }

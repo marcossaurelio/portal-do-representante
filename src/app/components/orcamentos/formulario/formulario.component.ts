@@ -468,6 +468,8 @@ export class FormularioComponent {
         "tes":                    item.tes                      ?? "",
         "comissaoFixa":           !item.isComissionFixed ? "N" : "S",
         "percentualComissaoFixa": item.comissionFixedPercentage ?? 0,
+        "precoFixo":              !item.isPriceFixed ? "N" : "S",
+        "valorPrecoFixo":         item.priceFixedValue          ?? 0,
       }))
     };
     try {
@@ -543,7 +545,7 @@ export class FormularioComponent {
       }
       return {
         ...row,
-        unitPrice: res.precoUnitario,
+        unitPrice: row.isPriceFixed ? row.priceFixedValue : res.precoUnitario,
         comissionPercentage: row.isComissionFixed ? row.comissionFixedPercentage : res.comissao,
         fobBasePrice: this.isQuotationBranch ? row.fobBasePrice : res.precoBase,
         //totalPrice: res.precoUnitario * row.amount,
@@ -886,6 +888,11 @@ export class FormularioComponent {
       this.rowFields[fobBasePricePosition].required = this.fieldsService.getColumns(this,'form')
         .find(col => col.property === 'fobBasePrice')?.required ?? false;
     }
+    const priceFixedValuePosition = this.rowFields.findIndex(field => field.property === 'priceFixedValue');
+    if (priceFixedValuePosition !== -1) {
+      this.rowFields[priceFixedValuePosition].disabled = this.fieldsService.getColumns(this,'form')
+        .find(col => col.property === 'priceFixedValue')?.disabled ?? false;
+    }
     const comissionFixedPercentagePosition = this.rowFields.findIndex(field => field.property === 'comissionFixedPercentage');
     if (comissionFixedPercentagePosition !== -1) {
       this.rowFields[comissionFixedPercentagePosition].disabled = this.fieldsService.getColumns(this,'form')
@@ -897,7 +904,10 @@ export class FormularioComponent {
     isNaN(Number(changedValue.value.unitPrice))                 ? this.rowData.unitPrice = 0                                                      : null;
     isNaN(Number(changedValue.value.amount))                    ? this.rowData.amount = 0                                                         : null;
     isNaN(Number(changedValue.value.fobBasePrice))              ? this.rowData.fobBasePrice = 0                                                   : null;
+    isNaN(Number(changedValue.value.priceFixedValue))           ? this.rowData.priceFixedValue = 0                                                : null;
     isNaN(Number(changedValue.value.comissionFixedPercentage))  ? this.rowData.comissionFixedPercentage = 0                                       : null;
+    !changedValue.value.isPriceFixed                            ? this.rowData.priceFixedValue = 0                                                : null;
+    changedValue.value.isPriceFixed                             ? this.rowData.unitPrice = changedValue.value.priceFixedValue                     : null;
     !changedValue.value.isComissionFixed                        ? this.rowData.comissionFixedPercentage = 0                                       : null;
     changedValue.value.isComissionFixed                         ? this.rowData.comissionPercentage = changedValue.value.comissionFixedPercentage  : null;
     this.updateRowDataPrice();
@@ -959,6 +969,8 @@ export class FormularioComponent {
             productNetWeight:         item.pesoNeto,
             productGrossWeight:       item.pesoBruto,
             packagingFormat:          item.formatoEmbalagem,
+            isPriceFixed:             item.precoFixo,
+            priceFixedValue:          item.valorPrecoFixo,
             isComissionFixed:         item.comissaoFixa,
             comissionFixedPercentage: item.percentualComissaoFixa,
           }));
@@ -979,6 +991,8 @@ export class FormularioComponent {
             productNetWeight:         item.pesoNeto,
             productGrossWeight:       item.pesoBruto,
             packagingFormat:          item.formatoEmbalagem,
+            isPriceFixed:             item.precoFixo,
+            priceFixedValue:          item.valorPrecoFixo,
             isComissionFixed:         item.comissaoFixa,
             comissionFixedPercentage: item.percentualComissaoFixa,
           }));
